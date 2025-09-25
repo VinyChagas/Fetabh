@@ -86,6 +86,44 @@ async function main() {
     await periodoInput.clear();
     await periodoInput.sendKeys(PERIODO_REF);
 
+    // Exemplo de valores (você pode substituir ou gerar dinamicamente depois)
+const TRIBUTO = '8104'; // FETHAB ou '8096' para IMAFIR
+const DATA_VENCIMENTO = '30/09/2025'; // DD/MM/YYYY
+const QTD = '32,00'; // Peso em toneladas, ponto decimal
+const INFORMACAO_PREVISTA = 'NF - 3580 - R$ 467,50';
+
+try {
+  // 6.1) Selecionar tributo
+  const tributoSelect = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
+  await driver.wait(until.elementIsVisible(tributoSelect), 5000);
+  await tributoSelect.sendKeys(TRIBUTO);
+
+  // 6.2) Preencher data de vencimento
+  const vencimentoInput = await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
+  await vencimentoInput.clear();
+  await vencimentoInput.sendKeys(DATA_VENCIMENTO);
+
+  // 6.3) Preencher quantidade
+  const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+  await qtdInput.clear();
+  await qtdInput.sendKeys(QTD);
+
+  // 6.4) Preencher informação prevista
+  const infoInput = await driver.wait(until.elementLocated(By.css('#informacaoPrevista')), 10000);
+  await infoInput.clear();
+  await infoInput.sendKeys(INFORMACAO_PREVISTA);
+
+  // 6.5) Clicar em Emitir
+  const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
+  await driver.wait(until.elementIsEnabled(btnEmitir), 5000);
+  await btnEmitir.click();
+
+  console.log('[OK] Dados finais preenchidos e boleto emitido.');
+} catch (err) {
+  console.error('[ERRO] Falha ao preencher dados finais:', err);
+  throw err;
+}
+
     // [Opcional] Se houver um botão para confirmar esse período, clique aqui.
     // Exemplo hipotético:
     // const btnOk = await driver.findElement(By.xpath("//button[normalize-space()='OK' or normalize-space()='Confirmar']"));
