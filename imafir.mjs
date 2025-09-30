@@ -1,0 +1,63 @@
+import { By, until } from 'selenium-webdriver';
+
+export async function preencherImafir(driver, dados) {
+  try {
+    // 1. Acessa a URL inicial
+    await driver.get('https://www.sefaz.mt.gov.br/arrecadacao/darlivre/menudarnovo');
+    await driver.wait(until.titleContains('Menu Receita'), 10000);
+
+    // 2. Clica no menu "CONTRIBUIÇÕES"
+    const contribuicoesLink = await driver.wait(
+      until.elementLocated(By.css('nav > ul > li:nth-of-type(6) > a')),
+      10000
+    );
+    await driver.wait(until.elementIsVisible(contribuicoesLink), 5000);
+    await contribuicoesLink.click();
+
+    // 3. Preenche Inscrição Estadual
+    const ieInput = await driver.wait(until.elementLocated(By.css('#inscricaoEstadual')), 10000);
+    await driver.wait(until.elementIsVisible(ieInput), 5000);
+    await ieInput.clear();
+    await ieInput.sendKeys(dados.inscricaoEstadual);
+
+    // 4. Clica em "Continuar"
+    const btnContinuar = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
+    await driver.wait(until.elementIsEnabled(btnContinuar), 5000);
+    await btnContinuar.click();
+
+    // 5. Preenche os demais campos
+    const periodoInput = await driver.wait(until.elementLocated(By.css('#periodoReferencia')), 10000);
+    await driver.wait(until.elementIsVisible(periodoInput), 5000);
+    await periodoInput.clear();
+    await periodoInput.sendKeys(dados.periodoReferencia);
+
+    const tributoSelect = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
+    await driver.wait(until.elementIsVisible(tributoSelect), 5000);
+    await tributoSelect.sendKeys(dados.tributo);
+
+    const vencimentoInput = await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
+    await vencimentoInput.clear();
+    await vencimentoInput.sendKeys(dados.dataVencimento);
+
+    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await qtdInput.clear();
+    await qtdInput.sendKeys(dados.qtd);
+
+    const infoInput = await driver.wait(until.elementLocated(By.css('#informacaoPrevista')), 10000);
+    await infoInput.clear();
+    await infoInput.sendKeys(dados.informacaoPrevista);
+
+    // 6. Clica em "Emitir"
+    const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
+    await driver.wait(until.elementIsEnabled(btnEmitir), 5000);
+    await btnEmitir.click();
+
+    // 7. Aguarda confirmação de emissão do DAM
+    await driver.wait(until.urlContains('/pj/gerardar'), 10000);
+
+    console.log('[OK] DAM IMAFIR emitido com sucesso!');
+  } catch (err) {
+    console.error('[ERRO] Falha na automação do IMAFIR:', err);
+    throw err;
+  }
+}

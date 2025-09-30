@@ -1,0 +1,60 @@
+import { By, until } from 'selenium-webdriver';
+
+const URL_BASE = 'https://www.sefaz.mt.gov.br/arrecadacao/darlivre/menudarnovo';
+
+export async function preencherFethab(driver, dados) {
+  try {
+    await driver.get(URL_BASE);
+    await driver.wait(until.titleContains('Menu Receita'), 10000);
+
+    const fethabLink = await driver.wait(
+      until.elementLocated(By.xpath("//nav//ul/li/a[normalize-space()='FETHAB']")),
+      10000
+    );
+    await driver.wait(until.elementIsVisible(fethabLink), 5000);
+    await fethabLink.click();
+
+    const ieInput = await driver.wait(until.elementLocated(By.css('#inscricaoEstadual')), 10000);
+    await driver.wait(until.elementIsVisible(ieInput), 5000);
+    await ieInput.clear();
+    await ieInput.sendKeys(dados.inscricaoEstadual);
+
+    const btnContinuar = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
+    await driver.wait(until.elementIsEnabled(btnContinuar), 5000);
+    await btnContinuar.click();
+
+    const periodoInput = await driver.wait(until.elementLocated(By.css('#periodoReferencia')), 10000);
+    await driver.wait(until.elementIsVisible(periodoInput), 5000);
+    await periodoInput.click();
+    await periodoInput.clear();
+    await periodoInput.sendKeys(dados.periodoReferencia);
+
+    const tributoSelect = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
+    await driver.wait(until.elementIsVisible(tributoSelect), 5000);
+    await tributoSelect.sendKeys(dados.tributo);
+
+    const vencimentoInput = await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
+    await vencimentoInput.clear();
+    await vencimentoInput.sendKeys(dados.dataVencimento);
+
+    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await qtdInput.clear();
+    await qtdInput.sendKeys(dados.qtd);
+
+    const infoInput = await driver.wait(until.elementLocated(By.css('#informacaoPrevista')), 10000);
+    await infoInput.clear();
+    await infoInput.sendKeys(dados.informacaoPrevista);
+
+    const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
+    await driver.wait(until.elementIsEnabled(btnEmitir), 5000);
+    await btnEmitir.click();
+
+    // Aguarda a URL de confirmação ou algum elemento que só aparece após sucesso
+    await driver.wait(until.urlContains('/pj/gerardar'), 10000);
+
+    console.log('[OK] DAM FETHAB emitido com sucesso!');
+  } catch (err) {
+    console.error('[ERRO] Falha na automação do FETHAB:', err);
+    throw err;
+  }
+}
