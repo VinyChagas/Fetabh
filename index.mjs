@@ -11,7 +11,7 @@ const URL_BASE = 'https://www.sefaz.mt.gov.br/arrecadacao/darlivre/menudarnovo';
 
 // Valores de exemplo (troque conforme sua planilha/fluxo)
 const INSCRICAO_ESTADUAL = process.env.IE || '13.813.589-4';
-const PERIODO_REF = process.env.PER || '08/2025'; // MM/AAAA
+const PERIODO_REF = process.env.PER || '10/2025'; // MM/AAAA
 const headless = ['1', 'true', 'yes', 'on'].includes(String(process.env.HEADLESS).toLowerCase());
 
 async function createDriver() {
@@ -51,9 +51,9 @@ async function main() {
 
     const dadosFethab = {
       inscricaoEstadual: INSCRICAO_ESTADUAL,
-      periodoReferencia: PERIODO_REF,
+      periodoReferencia: '10/2025',
       tributo: '8104',
-      dataVencimento: '30/09/2025',
+      dataVencimento: '30/10/2025',
       qtd: '32,00',
       informacaoPrevista: 'NF - 3580 - R$ 467,50'
     };
@@ -64,9 +64,9 @@ async function main() {
 
     const dadosImafir = {
       inscricaoEstadual: '1.381.358-94',
-      periodoReferencia: '09/2025',
+      periodoReferencia: '10/2025',
       tributo: '8096',
-      dataVencimento: '30/09/2025',
+      dataVencimento: '30/10/2025',
       qtd: '32,00',
       informacaoPrevista: 'NF - 3580 - R$ 311,67'
     };

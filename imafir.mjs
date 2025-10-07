@@ -33,19 +33,37 @@ export async function preencherImafir(driver, dados) {
 
     const tributoSelect = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
     await driver.wait(until.elementIsVisible(tributoSelect), 5000);
-    await tributoSelect.sendKeys(dados.tributo);
+    await driver.executeScript(
+      "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('change'));",
+      tributoSelect,
+      dados.tributo
+    );
+
+    // Aguarda o campo de vencimento aparecer/recarregar após selecionar o tributo
+    await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
 
     const vencimentoInput = await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
     await vencimentoInput.clear();
     await vencimentoInput.sendKeys(dados.dataVencimento);
 
-    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
-    await qtdInput.clear();
-    await qtdInput.sendKeys(dados.qtd);
+
 
     const infoInput = await driver.wait(until.elementLocated(By.css('#informacaoPrevista')), 10000);
     await infoInput.clear();
     await infoInput.sendKeys(dados.informacaoPrevista);
+
+    // Garante que o tributo está selecionado antes de emitir
+    const tributoSelectFinal = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
+    await driver.wait(until.elementIsVisible(tributoSelectFinal), 5000);
+    await driver.executeScript(
+      "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('change'));",
+      tributoSelectFinal,
+      dados.tributo
+    );
+
+    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await qtdInput.clear();
+    await qtdInput.sendKeys(dados.qtd);
 
     // 6. Clica em "Emitir"
     const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
