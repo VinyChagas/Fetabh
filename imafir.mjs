@@ -73,7 +73,19 @@ export async function preencherImafir(driver, dados, tempoEspera = 5) {
     await infoInput.clear();
     await infoInput.sendKeys(dados.informacaoPrevista);
 
-    // Garante que o tributo está selecionado antes de emitir
+    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await driver.wait(until.elementIsVisible(qtdInput), 5000);
+    await qtdInput.clear();
+    await qtdInput.sendKeys(dados.qtd);
+    
+    console.log(`[DEBUG] Campo quantidade preenchido com: ${dados.qtd}`);
+
+    // Aguarda 3 segundos antes de clicar em Emitir para estabilizar
+    console.log('[INFO] Aguardando 3 segundos antes de emitir DAM...');
+    await esperarSegundos(3);
+
+    // Garante que o tributo está selecionado ANTES de emitir (após o delay)
+    console.log('[DEBUG] Re-selecionando tributo após delay...');
     const tributoSelectFinal = await driver.wait(until.elementLocated(By.css('#tributo')), 10000);
     await driver.wait(until.elementIsVisible(tributoSelectFinal), 5000);
     await driver.executeScript(
@@ -81,13 +93,15 @@ export async function preencherImafir(driver, dados, tempoEspera = 5) {
       tributoSelectFinal,
       dados.tributo
     );
+    console.log(`[DEBUG] Tributo re-selecionado: ${dados.tributo}`);
 
-    const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
-    await driver.wait(until.elementIsVisible(qtdInput), 5000);
-    await qtdInput.clear();
-    await qtdInput.sendKeys(dados.qtd);
-    
-    console.log(`[DEBUG] Campo quantidade preenchido com: ${dados.qtd}`);
+    // Re-preenche quantidade que foi limpa após selecionar tributo
+    console.log('[DEBUG] Re-preenchendo campo quantidade...');
+    const qtdInputFinal = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await driver.wait(until.elementIsVisible(qtdInputFinal), 5000);
+    await qtdInputFinal.clear();
+    await qtdInputFinal.sendKeys(dados.qtd);
+    console.log(`[DEBUG] Quantidade re-preenchida: ${dados.qtd}`);
 
     // 6. Clica em "Emitir"
     const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
