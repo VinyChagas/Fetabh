@@ -48,6 +48,7 @@ export async function preencherImafir(driver, dados, tempoEspera = 5) {
     // 5. Preenche os demais campos
     const periodoInput = await driver.wait(until.elementLocated(By.css('#periodoReferencia')), 10000);
     await driver.wait(until.elementIsVisible(periodoInput), 5000);
+    await periodoInput.click(); // Clica antes de limpar (mesmo padrão do FETHAB)
     await periodoInput.clear();
     await periodoInput.sendKeys(dados.periodoReferencia);
 
@@ -58,6 +59,8 @@ export async function preencherImafir(driver, dados, tempoEspera = 5) {
       tributoSelect,
       dados.tributo
     );
+
+    console.log(`[DEBUG] Tributo selecionado: ${dados.tributo}`);
 
     // Aguarda o campo de vencimento aparecer/recarregar após selecionar o tributo
     await driver.wait(until.elementLocated(By.css('#dataVencimento')), 10000);
@@ -80,13 +83,18 @@ export async function preencherImafir(driver, dados, tempoEspera = 5) {
     );
 
     const qtdInput = await driver.wait(until.elementLocated(By.css('#qtd')), 10000);
+    await driver.wait(until.elementIsVisible(qtdInput), 5000);
     await qtdInput.clear();
     await qtdInput.sendKeys(dados.qtd);
+    
+    console.log(`[DEBUG] Campo quantidade preenchido com: ${dados.qtd}`);
 
     // 6. Clica em "Emitir"
     const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
     await driver.wait(until.elementIsEnabled(btnEmitir), 5000);
     await btnEmitir.click();
+
+    console.log('[INFO] Botão Emitir clicado, aguardando processamento...');
 
     // Aguarda tempo definido antes de continuar
     await esperarSegundos(tempoEspera);
