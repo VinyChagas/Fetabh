@@ -1,7 +1,27 @@
 import { By, until } from 'selenium-webdriver';
 
-export async function preencherImafir(driver, dados) {
+// Função auxiliar para aguardar segundos
+function esperarSegundos(segundos) {
+  return new Promise(resolve => setTimeout(resolve, segundos * 1000));
+}
+
+export async function preencherImafir(driver, dados, tempoEspera = 5) {
   try {
+    // Validação dos dados obrigatórios
+    if (!dados.inscricaoEstadual || !dados.periodoReferencia || !dados.tributo || 
+        !dados.dataVencimento || !dados.qtd || !dados.informacaoPrevista) {
+      throw new Error('Dados obrigatórios não fornecidos para IMAFIR');
+    }
+
+    console.log('[DEBUG] Iniciando IMAFIR com dados:', {
+      inscricaoEstadual: dados.inscricaoEstadual,
+      periodoReferencia: dados.periodoReferencia,
+      tributo: dados.tributo,
+      dataVencimento: dados.dataVencimento,
+      qtd: dados.qtd,
+      informacaoPrevista: dados.informacaoPrevista
+    });
+
     // 1. Acessa a URL inicial
     await driver.get('https://www.sefaz.mt.gov.br/arrecadacao/darlivre/menudarnovo');
     await driver.wait(until.titleContains('Menu Receita'), 10000);
@@ -46,8 +66,6 @@ export async function preencherImafir(driver, dados) {
     await vencimentoInput.clear();
     await vencimentoInput.sendKeys(dados.dataVencimento);
 
-
-
     const infoInput = await driver.wait(until.elementLocated(By.css('#informacaoPrevista')), 10000);
     await infoInput.clear();
     await infoInput.sendKeys(dados.informacaoPrevista);
@@ -69,6 +87,9 @@ export async function preencherImafir(driver, dados) {
     const btnEmitir = await driver.wait(until.elementLocated(By.css('#btnIncluir')), 10000);
     await driver.wait(until.elementIsEnabled(btnEmitir), 5000);
     await btnEmitir.click();
+
+    // Aguarda tempo definido antes de continuar
+    await esperarSegundos(tempoEspera);
 
     // 7. Aguarda confirmação de emissão do DAM
     await driver.wait(until.urlContains('/pj/gerardar'), 10000);
