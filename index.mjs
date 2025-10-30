@@ -6,8 +6,10 @@ import path from 'path';
 import { preencherFethab } from './fethab.mjs';
 import { preencherImafir } from './imafir.mjs';
 import { lerPlanilha } from './importplanilhas.mjs';
+import { baixarDAM, verificarDownloadDisponivel } from './download.mjs';
 
 import readline from 'readline';
+import { By, until } from 'selenium-webdriver';
 
 
 async function perguntarDatas() {
@@ -65,9 +67,25 @@ async function createDriver() {
   const options = new chrome.Options();
   if (headless) options.addArguments('--headless=new');
   options.addArguments('--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=1366,900');
-  if (typeof options.setUserPreferences === 'function') {
-    options.setUserPreferences({ 'safebrowsing.enabled': true });
+  
+  // Configurações para download automático
+  const damDir = path.resolve('./Dam');
+  if (!fs.existsSync(damDir)) {
+    fs.mkdirSync(damDir, { recursive: true });
   }
+  
+  const prefs = {
+    'download.default_directory': damDir,
+    'download.prompt_for_download': false,
+    'download.directory_upgrade': true,
+    'safebrowsing.enabled': true,
+    'safebrowsing.disable_download_protection': true
+  };
+  
+  if (typeof options.setUserPreferences === 'function') {
+    options.setUserPreferences(prefs);
+  }
+  
   if (process.env.CHROME_BINARY && typeof options.setChromeBinaryPath === 'function') {
     options.setChromeBinaryPath(process.env.CHROME_BINARY);
   }
@@ -78,6 +96,24 @@ async function createDriver() {
 function esperarSegundos(segundos) {
   return new Promise(resolve => setTimeout(resolve, segundos * 1000));
 }
+
+// --- Função para limpar dados anteriores ---
+function limparDadosAnteriores() {
+  const outputDir = path.resolve('./output');
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+  
+  const dataFile = path.join(outputDir, 'data.json');
+  const ignoradosFile = path.join(outputDir, 'ignorados.json');
+  
+  // Limpa ou cria arquivos vazios
+  fs.writeFileSync(dataFile, '[]', 'utf-8');
+  fs.writeFileSync(ignoradosFile, '[]', 'utf-8');
+  
+  console.log('[INFO] Dados anteriores limpos (data.json e ignorados.json)');
+}
+
 
 
 // --- Emissão de DUN ---
@@ -114,6 +150,26 @@ async function emitirDun(driver, nota, tipo, periodo, vencimento, tempoEspera = 
       status = 'SUCCESS';
       mensagem = 'Emitido com sucesso';
       console.log(`[SUCCESS] ${tipo} - DAM emitido com sucesso para NF ${nota.nf}`);
+      
+      // Tenta baixar o DAM após emissão bem-sucedida
+      try {
+        console.log(`[DEBUG] Tentando baixar DAM ${tipo} para NF ${nota.nf}...`);
+        
+        // Verifica se o download está disponível antes de tentar
+        const downloadDisponivel = await verificarDownloadDisponivel(driver);
+        if (downloadDisponivel) {
+          const downloadSucesso = await baixarDAM(driver, nota.nf, tipo);
+          if (downloadSucesso) {
+            console.log(`[OK] Download do DAM ${tipo} concluído para NF ${nota.nf}`);
+          } else {
+            console.log(`[WARNING] Falha no download do DAM ${tipo} para NF ${nota.nf}`);
+          }
+        } else {
+          console.log(`[WARNING] Download não disponível para DAM ${tipo} NF ${nota.nf}`);
+        }
+      } catch (downloadErr) {
+        console.error(`[ERROR] Erro no download do DAM ${tipo} para NF ${nota.nf}:`, downloadErr.message);
+      }
     } else {
       status = 'UNKNOWN';
       mensagem = 'Status indeterminado - verificar manualmente';
@@ -132,6 +188,9 @@ async function emitirDun(driver, nota, tipo, periodo, vencimento, tempoEspera = 
 
 // --- Main ---
 async function main() {
+  // Limpa dados anteriores antes de iniciar
+  limparDadosAnteriores();
+  
   // Pergunta as datas antes de iniciar a automação
   const { periodo, vencimento } = await perguntarDatas();
 
